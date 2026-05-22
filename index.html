@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiblioSmart</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#e8e8f0;overflow-x:hidden}
+a{text-decoration:none;color:inherit;cursor:pointer}
+
+/* BG */
+.bg-circle{position:fixed;border-radius:50%;filter:blur(90px);opacity:.12;pointer-events:none;z-index:0}
+.bg-c1{width:500px;height:500px;background:#6c63ff;top:-150px;right:-100px}
+.bg-c2{width:350px;height:350px;background:#00d4aa;bottom:-80px;left:-80px}
+.bg-c3{width:250px;height:250px;background:#ff6b9d;top:50%;left:40%}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:rgba(15,15,26,.9);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.15rem;cursor:pointer}
+.nav-logo span{font-size:1.4rem}
+.nav-links{display:flex;gap:2rem;font-size:.88rem;color:#9090b0}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:#e8e8f0}
+.nav-cta{display:flex;gap:.75rem;align-items:center}
+.btn{padding:.6rem 1.5rem;border-radius:9px;font-size:.88rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#6c63ff,#8b83ff);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,99,255,.4)}
+.btn-outline{background:transparent;color:#6c63ff;border:2px solid rgba(108,99,255,.5)}
+.btn-outline:hover{background:rgba(108,99,255,.1)}
+.btn-sm{padding:.5rem 1.1rem;font-size:.82rem}
+.nav-user{display:flex;align-items:center;gap:.6rem;background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.25);border-radius:10px;padding:.4rem .9rem;cursor:pointer;font-size:.85rem;font-weight:600;color:#8b83ff;transition:all .2s}
+.nav-user:hover{background:rgba(108,99,255,.2)}
+.nav-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff}
+
+/* PAGES */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ── INFO PAGE ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative;z-index:1}
+.eyebrow{display:inline-block;background:rgba(108,99,255,.15);color:#8b83ff;border:1px solid rgba(108,99,255,.3);border-radius:20px;padding:.3rem .9rem;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.25rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;line-height:1.15;max-width:700px;background:linear-gradient(135deg,#fff 30%,#8b83ff 70%,#00d4aa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.25rem}
+.hero p{color:#9090b0;font-size:1.05rem;max-width:520px;line-height:1.75;margin-bottom:2.5rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:4rem}
+.hero-stats{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center}
+.hstat-val{font-size:1.8rem;font-weight:700;color:#fff}
+.hstat-lbl{font-size:.78rem;color:#6060a0;margin-top:.2rem}
+.divider{width:1px;height:40px;background:rgba(255,255,255,.08);align-self:center}
+
+.page-section{padding:5rem 2rem;position:relative;z-index:1;max-width:1100px;margin:0 auto}
+.section-label{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6c63ff;margin-bottom:.75rem}
+.section-title{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;color:#fff;margin-bottom:.75rem;line-height:1.25}
+.section-sub{color:#7070a0;font-size:.95rem;line-height:1.75;max-width:560px}
+
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;margin-top:3rem}
+.svc-card{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.75rem;transition:all .2s}
+.svc-card:hover{border-color:rgba(108,99,255,.4);transform:translateY(-3px)}
+.svc-icon{font-size:2rem;margin-bottom:1rem}
+.svc-title{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.svc-desc{font-size:.85rem;color:#7070a0;line-height:1.7}
+
+.collection-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;margin-top:2rem}
+@media(max-width:700px){.collection-wrap,.contact-wrap,.footer-inner{grid-template-columns:1fr!important}}
+.coll-text p{color:#7070a0;font-size:.92rem;line-height:1.75;margin-bottom:1.25rem}
+.coll-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.tag{background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.25);color:#8b83ff;border-radius:20px;padding:.3rem .9rem;font-size:.78rem;font-weight:600}
+.books-showcase{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.bk{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1rem;display:flex;align-items:center;gap:.85rem;transition:all .2s}
+.bk:hover{border-color:rgba(108,99,255,.35)}
+.bk-cover{width:42px;height:52px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.bk-ttl{font-size:.82rem;font-weight:600;margin-bottom:.2rem}
+.bk-aut{font-size:.72rem;color:#6060a0}
+.bk-badge{display:inline-block;font-size:.65rem;padding:.15rem .5rem;border-radius:20px;font-weight:600;margin-top:.3rem}
+.bd{background:rgba(0,212,170,.12);color:#00d4aa}
+.bp{background:rgba(226,75,75,.12);color:#e24b4b}
+.br{background:rgba(108,99,255,.12);color:#8b83ff}
+
+.schedule-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;margin-top:3rem}
+.schedule-card{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.75rem}
+.sch-day{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6c63ff;margin-bottom:.5rem}
+.sch-time{font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:.3rem}
+.sch-note{font-size:.8rem;color:#6060a0}
+.location-box{background:#13131f;border:1px solid rgba(108,99,255,.2);border-radius:16px;padding:1.75rem;margin-top:1.5rem;display:flex;align-items:flex-start;gap:1rem}
+.loc-icon{font-size:1.75rem;flex-shrink:0}
+.loc-title{font-size:1rem;font-weight:700;margin-bottom:.35rem}
+.loc-desc{font-size:.85rem;color:#7070a0;line-height:1.65}
+
+.contact-wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:3rem;margin-top:3rem;align-items:start}
+.ci-item{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.5rem}
+.ci-ico{width:40px;height:40px;border-radius:10px;background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.ci-lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6060a0;margin-bottom:.2rem}
+.ci-val{font-size:.9rem;line-height:1.6}
+.social-row{display:flex;gap:.75rem;margin-top:2rem}
+.soc-btn{width:38px;height:38px;border-radius:9px;background:#13131f;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;transition:all .2s;font-weight:700}
+.soc-btn:hover{border-color:#6c63ff;background:rgba(108,99,255,.12)}
+
+.form-box{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:2rem}
+.form-box h3{font-size:1.05rem;font-weight:700;margin-bottom:.25rem}
+.form-box p{font-size:.82rem;color:#7070a0;margin-bottom:1.75rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.field.full{grid-column:1/-1}
+.field label{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#6060a0}
+.field input,.field select,.field textarea{padding:.65rem .9rem;background:#0f0f1a;border:1px solid rgba(255,255,255,.1);border-radius:9px;color:#e8e8f0;font-size:.88rem;outline:none;font-family:inherit;transition:border .2s;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#6c63ff}
+.field select option{background:#1a1a2e}
+.send-btn{margin-top:.75rem;padding:.75rem 2rem;background:linear-gradient(135deg,#6c63ff,#8b83ff);color:#fff;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;width:100%}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,99,255,.4)}
+.alert{padding:.9rem 1.1rem;border-radius:9px;font-size:.85rem;margin:.5rem 0}
+.alert-success{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3);color:#00d4aa}
+.alert-error{background:rgba(226,75,75,.1);border:1px solid rgba(226,75,75,.3);color:#e24b4b}
+
+footer{background:#0a0a14;border-top:1px solid rgba(255,255,255,.06);padding:3rem 2.5rem 2rem;position:relative;z-index:1}
+.footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:2rem}
+.footer-brand{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem}
+.footer-tagline{font-size:.82rem;color:#6060a0;line-height:1.7}
+.footer-col h4{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4a4a6a;margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.83rem;color:#7070a0;margin-bottom:.5rem;transition:color .2s}
+.footer-col a:hover{color:#e8e8f0}
+.footer-bottom{max-width:1100px;margin:2rem auto 0;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#4a4a6a;flex-wrap:wrap;gap:.5rem}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:#13131f;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:2.25rem;width:100%;max-width:420px;position:relative;z-index:1}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:#7070a0;font-size:1.25rem;cursor:pointer}
+.modal-close:hover{color:#e8e8f0}
+.modal-logo{text-align:center;font-size:2rem;margin-bottom:.5rem}
+.modal-title{font-size:1.25rem;font-weight:700;text-align:center;margin-bottom:.2rem}
+.modal-sub{font-size:.83rem;color:#7070a0;text-align:center;margin-bottom:1.75rem}
+.modal-field{margin-bottom:1rem}
+.modal-field label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#6060a0;margin-bottom:.35rem}
+.modal-field input,.modal-field select{width:100%;padding:.65rem .9rem;background:#0f0f1a;border:1px solid rgba(255,255,255,.1);border-radius:9px;color:#e8e8f0;font-size:.88rem;outline:none;transition:border .2s;font-family:inherit}
+.modal-field input:focus,.modal-field select:focus{border-color:#6c63ff}
+.modal-field select option{background:#1a1a2e}
+.modal-btn{width:100%;padding:.75rem;background:linear-gradient(135deg,#6c63ff,#8b83ff);color:#fff;border:none;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.25rem;transition:all .2s}
+.modal-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,99,255,.35)}
+.modal-switch{text-align:center;margin-top:1.25rem;font-size:.82rem;color:#7070a0}
+.modal-switch a{color:#6c63ff;cursor:pointer;font-weight:600}
+
+/* ── DASHBOARD PAGE ── */
+#page-dashboard{display:none;flex-direction:row;min-height:100vh}
+#page-dashboard.active{display:flex}
+.sidebar{width:240px;min-height:100vh;background:#0c0c18;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;padding:1.5rem 0;flex-shrink:0;position:fixed;top:0;left:0;z-index:50}
+.sb-logo{padding:0 1.5rem 1.5rem;display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:1.1rem;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:1.25rem;margin-bottom:.5rem}
+.sb-logo span{font-size:1.5rem}
+.sb-section{font-size:.7rem;font-weight:700;color:#3a3a5a;text-transform:uppercase;letter-spacing:.1em;padding:.75rem 1.5rem .25rem}
+.sb-link{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.5rem;font-size:.88rem;color:#7070a0;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.sb-link:hover{color:#e8e8f0;background:rgba(255,255,255,.04)}
+.sb-link.active{color:#6c63ff;background:rgba(108,99,255,.1);border-left-color:#6c63ff;font-weight:600}
+.sb-icon{font-size:1rem;width:20px;text-align:center}
+.sb-footer{margin-top:auto;padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.06)}
+.sb-user{display:flex;align-items:center;gap:.75rem;padding:.75rem;background:#1a1a2e;border-radius:10px;margin-bottom:.75rem}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#00d4aa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+.sb-name{font-size:.85rem;font-weight:600}
+.sb-role{font-size:.72rem;color:#6060a0}
+.logout-btn{width:100%;padding:.55rem;background:transparent;border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#9090b0;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.logout-btn:hover{border-color:#e24b4b;color:#e24b4b}
+
+.dash-main{flex:1;overflow-y:auto;padding:2rem 2rem 2rem calc(240px + 2rem);min-height:100vh}
+.dash-panel{display:none}
+.dash-panel.active{display:block}
+.panel-title{font-size:1.5rem;font-weight:700;margin-bottom:.25rem}
+.panel-sub{color:#7070a0;font-size:.9rem;margin-bottom:2rem}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1.25rem}
+.stat-label{font-size:.72rem;color:#7070a0;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+.stat-val{font-size:1.8rem;font-weight:700}
+.stat-change{font-size:.75rem;margin-top:.25rem}
+.pos{color:#00d4aa}.neg{color:#e24b4b}
+
+.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1.1rem}
+.book-card{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s}
+.book-card:hover{transform:translateY(-3px);border-color:#6c63ff;box-shadow:0 8px 24px rgba(108,99,255,.2)}
+.book-cover{height:110px;display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.book-info{padding:.9rem}
+.book-title{font-size:.85rem;font-weight:600;margin-bottom:.2rem}
+.book-author{font-size:.73rem;color:#7070a0;margin-bottom:.4rem}
+
+.search-bar{display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;padding:.65rem 1rem;background:#13131f;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#e8e8f0;font-size:.88rem;outline:none;font-family:inherit}
+.search-input:focus{border-color:#6c63ff}
+.filter-btn{padding:.65rem 1.1rem;background:#13131f;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#9090b0;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-btn:hover{border-color:#6c63ff;color:#6c63ff}
+
+.data-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.data-table th{text-align:left;padding:.75rem 1rem;color:#7070a0;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,.07)}
+.data-table td{padding:.85rem 1rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.chip{display:inline-block;padding:.2rem .7rem;border-radius:20px;font-size:.7rem;font-weight:600}
+
+.dash-form-box{background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:2rem;max-width:640px}
+.dash-form-box h3{font-size:1rem;font-weight:700;margin-bottom:.25rem}
+.dash-form-box p{font-size:.82rem;color:#7070a0;margin-bottom:1.75rem}
+.dash-btn{padding:.72rem 2rem;background:linear-gradient(135deg,#6c63ff,#8b83ff);color:#fff;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.dash-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,99,255,.35)}
+
+.profile-avatar-big{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;flex-shrink:0}
+
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<div class="bg-circle bg-c1"></div>
+<div class="bg-circle bg-c2"></div>
+<div class="bg-circle bg-c3"></div>
+
+<!-- ══ NAV ══ -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="goHome()"><span>📚</span> BiblioSmart</div>
+  <div class="nav-links" id="nav-info-links">
+    <a onclick="smoothTo('servicios')">Servicios</a>
+    <a onclick="smoothTo('coleccion')">Colección</a>
+    <a onclick="smoothTo('horarios')">Horarios</a>
+    <a onclick="smoothTo('contacto')">Contacto</a>
+  </div>
+  <div class="nav-cta" id="nav-auth-btns">
+    <button class="btn btn-outline btn-sm" onclick="openModal('login')">Iniciar sesión</button>
+    <button class="btn btn-primary btn-sm" onclick="openModal('register')">Registrarse</button>
+  </div>
+  <div id="nav-user-area" style="display:none">
+    <div class="nav-user" onclick="showPage('dashboard')">
+      <div class="nav-avatar" id="nav-avatar">?</div>
+      <span id="nav-username">Usuario</span>
+      <span style="font-size:.7rem;opacity:.6">▾</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ INFO PAGE ══ -->
+<div id="page-info" class="page active">
+
+  <div class="hero">
+    <div class="eyebrow">📚 Biblioteca Digital Moderna</div>
+    <h1>El conocimiento al alcance de todos</h1>
+    <p>BiblioSmart es tu centro de recursos educativos, culturales y científicos. Accede a miles de títulos, solicita préstamos y conecta con nuestra comunidad de lectores.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="smoothTo('coleccion')">Explorar colección</button>
+      <button class="btn btn-outline" onclick="smoothTo('contacto')">Contáctanos</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val">12,400+</div><div class="hstat-lbl">Títulos disponibles</div></div>
+      <div class="divider"></div>
+      <div class="hstat"><div class="hstat-val">3,800</div><div class="hstat-lbl">Usuarios activos</div></div>
+      <div class="divider"></div>
+      <div class="hstat"><div class="hstat-val">98%</div><div class="hstat-lbl">Satisfacción</div></div>
+      <div class="divider"></div>
+      <div class="hstat"><div class="hstat-val">24/7</div><div class="hstat-lbl">Acceso digital</div></div>
+    </div>
+  </div>
+
+  <section class="page-section" id="servicios">
+    <div class="section-label">Nuestros servicios</div>
+    <h2 class="section-title">Todo lo que necesitas en un solo lugar</h2>
+    <p class="section-sub">Ofrecemos una amplia gama de servicios para apoyar tu aprendizaje, investigación y desarrollo cultural.</p>
+    <div class="services-grid">
+      <div class="svc-card"><div class="svc-icon">📖</div><div class="svc-title">Préstamo de libros</div><div class="svc-desc">Solicita hasta 3 títulos simultáneos con plazos flexibles de 15 a 30 días según tu perfil de usuario.</div></div>
+      <div class="svc-card"><div class="svc-icon">💻</div><div class="svc-title">Biblioteca digital</div><div class="svc-desc">Accede a miles de ebooks, revistas académicas y bases de datos científicas desde cualquier dispositivo.</div></div>
+      <div class="svc-card"><div class="svc-icon">🔬</div><div class="svc-title">Sala de investigación</div><div class="svc-desc">Espacios equipados con acceso a bases de datos especializadas, impresión y asesoría bibliográfica.</div></div>
+      <div class="svc-card"><div class="svc-icon">🎓</div><div class="svc-title">Talleres y eventos</div><div class="svc-desc">Clubes de lectura, charlas de autores, talleres de escritura y actividades culturales durante todo el año.</div></div>
+      <div class="svc-card"><div class="svc-icon">📦</div><div class="svc-title">Reservas en línea</div><div class="svc-desc">Reserva el título que desees antes de visitarnos. Te avisamos cuando esté listo para recoger.</div></div>
+      <div class="svc-card"><div class="svc-icon">🤝</div><div class="svc-title">Orientación bibliográfica</div><div class="svc-desc">Nuestro equipo de bibliotecarios te ayuda a encontrar los recursos más adecuados para tu tema de estudio.</div></div>
+    </div>
+  </section>
+
+  <section class="page-section" id="coleccion">
+    <div class="collection-wrap">
+      <div class="coll-text">
+        <div class="section-label">Nuestra colección</div>
+        <h2 class="section-title">Más de 12,000 títulos para descubrir</h2>
+        <p>Desde clásicos de la literatura universal hasta las últimas publicaciones científicas. Nuestra colección abarca todas las áreas del conocimiento humano, cuidadosamente curada por nuestro equipo de especialistas.</p>
+        <p>Contamos con fondos en español, inglés, francés y portugués, además de una sección de acceso libre en formato digital disponible las 24 horas.</p>
+        <div class="coll-tags">
+          <span class="tag">Literatura</span><span class="tag">Ciencias</span><span class="tag">Historia</span><span class="tag">Filosofía</span><span class="tag">Arte</span><span class="tag">Tecnología</span><span class="tag">Educación</span><span class="tag">Derecho</span>
+        </div>
+      </div>
+      <div class="books-showcase">
+        <div class="bk"><div class="bk-cover" style="background:rgba(108,99,255,.12)">📘</div><div><div class="bk-ttl">Cien años de soledad</div><div class="bk-aut">G. García Márquez</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="bk"><div class="bk-cover" style="background:rgba(0,212,170,.1)">📗</div><div><div class="bk-ttl">Don Quijote</div><div class="bk-aut">M. de Cervantes</div><span class="bk-badge bp">Prestado</span></div></div>
+        <div class="bk"><div class="bk-cover" style="background:rgba(255,180,0,.1)">📙</div><div><div class="bk-ttl">El principito</div><div class="bk-aut">A. de Saint-Exupéry</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="bk"><div class="bk-cover" style="background:rgba(226,75,75,.1)">📕</div><div><div class="bk-ttl">1984</div><div class="bk-aut">George Orwell</div><span class="bk-badge br">Reservado</span></div></div>
+        <div class="bk"><div class="bk-cover" style="background:rgba(108,99,255,.1)">📔</div><div><div class="bk-ttl">Rayuela</div><div class="bk-aut">Julio Cortázar</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="bk"><div class="bk-cover" style="background:rgba(0,212,170,.1)">📒</div><div><div class="bk-ttl">Ficciones</div><div class="bk-aut">J. L. Borges</div><span class="bk-badge bd">Disponible</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="horarios">
+    <div class="section-label">Planifica tu visita</div>
+    <h2 class="section-title">Horarios y ubicación</h2>
+    <p class="section-sub">Encuéntranos de lunes a sábado. También puedes acceder a nuestros recursos digitales en cualquier momento.</p>
+    <div class="schedule-wrap">
+      <div class="schedule-card"><div class="sch-day">Lunes — Viernes</div><div class="sch-time">8:00 AM — 8:00 PM</div><div class="sch-note">Todos los servicios disponibles</div></div>
+      <div class="schedule-card"><div class="sch-day">Sábado</div><div class="sch-time">9:00 AM — 5:00 PM</div><div class="sch-note">Préstamos y sala de lectura</div></div>
+      <div class="schedule-card"><div class="sch-day">Domingo</div><div class="sch-time">Cerrado</div><div class="sch-note">Acceso digital disponible 24/7</div></div>
+    </div>
+    <div class="location-box">
+      <div class="loc-icon">📍</div>
+      <div><div class="loc-title">Biblioteca Central BiblioSmart</div><div class="loc-desc">Av. Independencia 450, Edificio Cultural Norte, Planta baja · Santo Domingo, República Dominicana<br>Teléfono: (809) 555-0190 · Correo: info@bibliosmart.edu.do</div></div>
+    </div>
+  </section>
+
+  <section class="page-section" id="contacto">
+    <div class="section-label">Escríbenos</div>
+    <h2 class="section-title">Ponte en contacto con nosotros</h2>
+    <p class="section-sub">¿Tienes preguntas, sugerencias o necesitas orientación? Envíanos un mensaje y te responderemos en menos de 24 horas.</p>
+    <div class="contact-wrap">
+      <div>
+        <div class="ci-item"><div class="ci-ico">📧</div><div><div class="ci-lbl">Correo electrónico</div><div class="ci-val">info@bibliosmart.edu.do<br>soporte@bibliosmart.edu.do</div></div></div>
+        <div class="ci-item"><div class="ci-ico">📞</div><div><div class="ci-lbl">Teléfono</div><div class="ci-val">(809) 555-0190<br>Lun–Vie · 8AM–6PM</div></div></div>
+        <div class="ci-item"><div class="ci-ico">📍</div><div><div class="ci-lbl">Dirección</div><div class="ci-val">Av. Independencia 450<br>Santo Domingo, R.D.</div></div></div>
+        <div class="ci-item"><div class="ci-ico">⏰</div><div><div class="ci-lbl">Tiempo de respuesta</div><div class="ci-val">Menos de 24 horas hábiles</div></div></div>
+        <div class="social-row">
+          <div class="soc-btn">f</div><div class="soc-btn">in</div><div class="soc-btn">✕</div><div class="soc-btn">▶</div>
+        </div>
+      </div>
+      <div class="form-box">
+        <h3>Envíanos un mensaje</h3>
+        <p>Todos los campos marcados con * son obligatorios.</p>
+        <div id="contact-alert"></div>
+        <div class="form-grid">
+          <div class="field"><label>Nombre completo *</label><input type="text" id="c-nombre" placeholder="Tu nombre"></div>
+          <div class="field"><label>Correo electrónico *</label><input type="email" id="c-correo" placeholder="correo@ejemplo.com"></div>
+          <div class="field"><label>Teléfono (opcional)</label><input type="tel" id="c-tel" placeholder="809-555-0000"></div>
+          <div class="field"><label>Asunto *</label>
+            <select id="c-asunto">
+              <option value="">Selecciona un asunto</option>
+              <option>Consulta general</option>
+              <option>Solicitud de préstamo</option>
+              <option>Reserva de libro</option>
+              <option>Orientación bibliográfica</option>
+              <option>Problema técnico</option>
+              <option>Sugerencia</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field full"><label>Mensaje *</label><textarea id="c-msg" rows="5" placeholder="Escribe tu mensaje aquí…"></textarea></div>
+        </div>
+        <button class="send-btn" onclick="enviarMensaje()">📩 Enviar mensaje</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div><div class="footer-brand"><span>📚</span> BiblioSmart</div><p class="footer-tagline">Tu biblioteca digital moderna. Impulsando el conocimiento y la cultura desde 1998.</p></div>
+      <div class="footer-col"><h4>Servicios</h4><a onclick="smoothTo('servicios')">Préstamo de libros</a><a>Biblioteca digital</a><a onclick="smoothTo('servicios')">Sala de investigación</a><a onclick="smoothTo('servicios')">Reservas en línea</a></div>
+      <div class="footer-col"><h4>Información</h4><a>Sobre nosotros</a><a onclick="smoothTo('horarios')">Horarios</a><a onclick="smoothTo('horarios')">Ubicación</a><a>Eventos</a></div>
+      <div class="footer-col"><h4>Acceso</h4><a onclick="openModal('login')">Iniciar sesión</a><a onclick="openModal('register')">Registrarse</a><a onclick="smoothTo('contacto')">Contacto</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 BiblioSmart. Todos los derechos reservados.</span><span>Hecho con ❤️ para la comunidad lectora</span></div>
+  </footer>
+</div>
+
+<!-- ══ DASHBOARD PAGE ══ -->
+<div id="page-dashboard" class="page">
+  <nav class="sidebar">
+    <div class="sb-logo"><span>📚</span> BiblioSmart</div>
+    <div class="sb-section">Principal</div>
+    <div class="sb-link active" onclick="setPanel('inicio',this)"><span class="sb-icon">🏠</span> Inicio</div>
+    <div class="sb-link" onclick="setPanel('catalogo',this)"><span class="sb-icon">📖</span> Catálogo</div>
+    <div class="sb-link" onclick="setPanel('prestamos',this)"><span class="sb-icon">📦</span> Mis préstamos</div>
+    <div class="sb-section">Gestión</div>
+    <div class="sb-link" onclick="setPanel('solicitudes',this)"><span class="sb-icon">📝</span> Solicitudes</div>
+    <div class="sb-link" onclick="setPanel('mensajes',this)"><span class="sb-icon">💬</span> Mensajes</div>
+    <div class="sb-link" onclick="setPanel('perfil',this)"><span class="sb-icon">👤</span> Mi perfil</div>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-avatar">?</div>
+        <div><div class="sb-name" id="sb-name">—</div><div class="sb-role" id="sb-role">—</div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Cerrar sesión</button>
+    </div>
+  </nav>
+
+  <div class="dash-main">
+
+    <!-- Panel inicio -->
+    <div class="dash-panel active" id="panel-inicio">
+      <h2 class="panel-title">Panel principal</h2>
+      <p class="panel-sub" id="dash-welcome">Bienvenido de vuelta</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Libros disponibles</div><div class="stat-val">8,420</div><div class="stat-change pos">▲ 3.2% este mes</div></div>
+        <div class="stat-card"><div class="stat-label">Préstamos activos</div><div class="stat-val">342</div><div class="stat-change pos">▲ 12 hoy</div></div>
+        <div class="stat-card"><div class="stat-label">Usuarios registrados</div><div class="stat-val">1,285</div><div class="stat-change pos">▲ 8 esta semana</div></div>
+        <div class="stat-card"><div class="stat-label">Libros vencidos</div><div class="stat-val">17</div><div class="stat-change neg">▲ 3 pendientes</div></div>
+      </div>
+      <h3 style="font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6060a0;margin-bottom:1rem">Libros destacados</h3>
+      <div class="books-grid">
+        <div class="book-card"><div class="book-cover" style="background:rgba(108,99,255,.12)">📘</div><div class="book-info"><div class="book-title">Cien años de soledad</div><div class="book-author">G. García Márquez</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="book-card"><div class="book-cover" style="background:rgba(0,212,170,.1)">📗</div><div class="book-info"><div class="book-title">Don Quijote</div><div class="book-author">M. de Cervantes</div><span class="bk-badge bp">Prestado</span></div></div>
+        <div class="book-card"><div class="book-cover" style="background:rgba(255,180,0,.1)">📙</div><div class="book-info"><div class="book-title">El principito</div><div class="book-author">A. de Saint-Exupéry</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="book-card"><div class="book-cover" style="background:rgba(226,75,75,.1)">📕</div><div class="book-info"><div class="book-title">1984</div><div class="book-author">George Orwell</div><span class="bk-badge br">Reservado</span></div></div>
+      </div>
+    </div>
+
+    <!-- Panel catálogo -->
+    <div class="dash-panel" id="panel-catalogo">
+      <h2 class="panel-title">Catálogo de libros</h2>
+      <p class="panel-sub">Busca y explora el fondo bibliográfico completo</p>
+      <div class="search-bar">
+        <input class="search-input" placeholder="Buscar por título, autor o categoría…" oninput="filterBooks(this.value)">
+        <button class="filter-btn" onclick="filterCat('todos')">Todos</button>
+        <button class="filter-btn" onclick="filterCat('disponible')">Disponibles</button>
+        <button class="filter-btn" onclick="filterCat('prestado')">Prestados</button>
+      </div>
+      <div class="books-grid" id="catalog-grid">
+        <div class="book-card" data-status="disponible"><div class="book-cover" style="background:rgba(108,99,255,.12)">📘</div><div class="book-info"><div class="book-title">Cien años de soledad</div><div class="book-author">G. García Márquez</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="book-card" data-status="prestado"><div class="book-cover" style="background:rgba(0,212,170,.1)">📗</div><div class="book-info"><div class="book-title">Don Quijote</div><div class="book-author">M. de Cervantes</div><span class="bk-badge bp">Prestado</span></div></div>
+        <div class="book-card" data-status="disponible"><div class="book-cover" style="background:rgba(255,180,0,.1)">📙</div><div class="book-info"><div class="book-title">El principito</div><div class="book-author">A. de Saint-Exupéry</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="book-card" data-status="reservado"><div class="book-cover" style="background:rgba(226,75,75,.1)">📕</div><div class="book-info"><div class="book-title">1984</div><div class="book-author">George Orwell</div><span class="bk-badge br">Reservado</span></div></div>
+        <div class="book-card" data-status="disponible"><div class="book-cover" style="background:rgba(108,99,255,.1)">📔</div><div class="book-info"><div class="book-title">Rayuela</div><div class="book-author">Julio Cortázar</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="book-card" data-status="disponible"><div class="book-cover" style="background:rgba(0,212,170,.1)">📒</div><div class="book-info"><div class="book-title">Ficciones</div><div class="book-author">J. L. Borges</div><span class="bk-badge bd">Disponible</span></div></div>
+        <div class="book-card" data-status="prestado"><div class="book-cover" style="background:rgba(226,75,75,.1)">📕</div><div class="book-info"><div class="book-title">La casa de Bernarda</div><div class="book-author">F. García Lorca</div><span class="bk-badge bp">Prestado</span></div></div>
+        <div class="book-card" data-status="disponible"><div class="book-cover" style="background:rgba(255,180,0,.1)">📙</div><div class="book-info"><div class="book-title">Brevísima historia</div><div class="book-author">B. de las Casas</div><span class="bk-badge bd">Disponible</span></div></div>
+      </div>
+    </div>
+
+    <!-- Panel préstamos -->
+    <div class="dash-panel" id="panel-prestamos">
+      <h2 class="panel-title">Mis préstamos</h2>
+      <p class="panel-sub">Historial y estado de libros solicitados</p>
+      <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Libro</th><th>Autor</th><th>Fecha préstamo</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Cien años de soledad</td><td>G. García Márquez</td><td>01 May 2026</td><td>15 May 2026</td><td><span class="chip bd">Activo</span></td></tr>
+          <tr><td>El principito</td><td>A. de Saint-Exupéry</td><td>20 Abr 2026</td><td>05 May 2026</td><td><span class="chip bp">Vencido</span></td></tr>
+          <tr><td>Ficciones</td><td>J. L. Borges</td><td>10 Mar 2026</td><td>25 Mar 2026</td><td><span class="chip" style="background:rgba(144,144,176,.15);color:#9090b0">Devuelto</span></td></tr>
+          <tr><td>Rayuela</td><td>Julio Cortázar</td><td>28 Abr 2026</td><td>12 May 2026</td><td><span class="chip bd">Activo</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- Panel solicitudes -->
+    <div class="dash-panel" id="panel-solicitudes">
+      <h2 class="panel-title">Nueva solicitud</h2>
+      <p class="panel-sub">Solicita un préstamo, reserva o recurso bibliográfico</p>
+      <div class="dash-form-box">
+        <h3>Completar solicitud</h3>
+        <p>Los campos con * son obligatorios.</p>
+        <div id="sol-alert"></div>
+        <div class="form-grid">
+          <div class="field"><label>Nombre completo *</label><input type="text" id="sol-nombre" placeholder="Tu nombre"></div>
+          <div class="field"><label>Correo electrónico *</label><input type="email" id="sol-correo" placeholder="correo@ejemplo.com"></div>
+          <div class="field"><label>Tipo de solicitud *</label>
+            <select id="sol-tipo"><option value="">Selecciona</option><option>Préstamo de libro</option><option>Reserva de libro</option><option>Recomendación bibliográfica</option><option>Acceso a recurso digital</option></select>
+          </div>
+          <div class="field"><label>Teléfono (opcional)</label><input type="tel" id="sol-tel" placeholder="809-555-1234"></div>
+          <div class="field full"><label>Detalle de la solicitud *</label><textarea id="sol-msg" rows="4" placeholder="Describe qué necesitas…"></textarea></div>
+        </div>
+        <button class="dash-btn" onclick="enviarSolicitud()">Enviar solicitud</button>
+      </div>
+    </div>
+
+    <!-- Panel mensajes -->
+    <div class="dash-panel" id="panel-mensajes">
+      <h2 class="panel-title">Mensajes enviados</h2>
+      <p class="panel-sub">Historial de comunicaciones con la biblioteca</p>
+      <div id="mensajes-lista" style="display:flex;flex-direction:column;gap:1rem;max-width:700px">
+        <div style="background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1.5rem;color:#7070a0;font-size:.88rem;text-align:center">No tienes mensajes enviados aún. Usa el formulario de contacto o el de solicitudes.</div>
+      </div>
+    </div>
+
+    <!-- Panel perfil -->
+    <div class="dash-panel" id="panel-perfil">
+      <h2 class="panel-title">Mi perfil</h2>
+      <p class="panel-sub">Información y configuración de tu cuenta</p>
+      <div class="dash-form-box">
+        <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1.75rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.07)">
+          <div class="profile-avatar-big" id="perfil-avatar-big">?</div>
+          <div><div style="font-size:1.15rem;font-weight:700" id="perfil-fullname">—</div><div style="color:#7070a0;font-size:.85rem" id="perfil-email-show">—</div><div style="margin-top:.35rem"><span class="chip br" id="perfil-role-show">—</span></div></div>
+        </div>
+        <div id="perfil-alert"></div>
+        <div class="form-grid">
+          <div class="field full"><label>Nombre completo</label><input type="text" id="p-nombre"></div>
+          <div class="field"><label>Correo electrónico</label><input type="email" id="p-email" disabled style="opacity:.5"></div>
+          <div class="field"><label>Perfil</label><input type="text" id="p-rol" disabled style="opacity:.5"></div>
+          <div class="field"><label>Nueva contraseña</label><input type="password" id="p-pass" placeholder="Dejar vacío para no cambiar"></div>
+          <div class="field"><label>Confirmar contraseña</label><input type="password" id="p-pass2" placeholder="Repite la contraseña"></div>
+        </div>
+        <button class="dash-btn" onclick="guardarPerfil()">Guardar cambios</button>
+      </div>
+    </div>
+
+  </div><!-- /dash-main -->
+</div><!-- /page-dashboard -->
+
+<!-- ══ AUTH MODAL ══ -->
+<div class="modal-bg" id="auth-modal" onclick="closeBg(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">📚</div>
+
+    <div id="mf-login">
+      <div class="modal-title">Bienvenido de nuevo</div>
+      <div class="modal-sub">Ingresa tus credenciales para acceder</div>
+      <div id="ma-login"></div>
+      <div class="modal-field"><label>Correo electrónico</label><input type="email" id="l-email" placeholder="correo@ejemplo.com"></div>
+      <div class="modal-field"><label>Contraseña</label><input type="password" id="l-pass" placeholder="••••••••"></div>
+      <button class="modal-btn" onclick="doLogin()">Ingresar al sistema</button>
+      <div class="modal-switch">¿No tienes cuenta? <a onclick="switchForm('register')">Regístrate gratis</a></div>
+    </div>
+
+    <div id="mf-register" style="display:none">
+      <div class="modal-title">Crear cuenta</div>
+      <div class="modal-sub">Únete a la comunidad BiblioSmart</div>
+      <div id="ma-register"></div>
+      <div class="modal-field"><label>Nombre completo</label><input type="text" id="r-name" placeholder="Tu nombre completo"></div>
+      <div class="modal-field"><label>Correo electrónico</label><input type="email" id="r-email" placeholder="correo@ejemplo.com"></div>
+      <div class="modal-field"><label>Perfil</label>
+        <select id="r-role"><option value="">Selecciona un perfil</option><option>Estudiante</option><option>Docente</option><option>Investigador</option><option>Bibliotecario</option></select>
+      </div>
+      <div class="modal-field"><label>Contraseña</label><input type="password" id="r-pass" placeholder="Mínimo 6 caracteres"></div>
+      <button class="modal-btn" onclick="doRegister()">Crear mi cuenta</button>
+      <div class="modal-switch">¿Ya tienes cuenta? <a onclick="switchForm('login')">Inicia sesión</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+let currentUser = null;
+const msgs = []; // mensajes enviados en sesión
+
+function getUsers(){ return JSON.parse(localStorage.getItem('bs_users')||'[]'); }
+function saveUsers(u){ localStorage.setItem('bs_users', JSON.stringify(u)); }
+function initials(n){ return n.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+/* ── PAGES ── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  // nav visibility
+  const isInfo = id==='info';
+  document.getElementById('nav-info-links').style.display = isInfo?'flex':'none';
+  if(id==='dashboard') window.scrollTo(0,0);
+}
+function goHome(){ showPage('info'); }
+
+/* ── SMOOTH SCROLL ── */
+function smoothTo(id){
+  showPage('info');
+  setTimeout(()=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); },50);
+}
+
+/* ── AUTH NAV ── */
+function setLoggedIn(user){
+  currentUser = user;
+  document.getElementById('nav-auth-btns').style.display='none';
+  document.getElementById('nav-user-area').style.display='block';
+  document.getElementById('nav-avatar').textContent = initials(user.name);
+  document.getElementById('nav-username').textContent = user.name.split(' ')[0];
+}
+function setLoggedOut(){
+  currentUser = null;
+  document.getElementById('nav-auth-btns').style.display='flex';
+  document.getElementById('nav-user-area').style.display='none';
+}
+
+/* ── MODAL ── */
+function openModal(type){ document.getElementById('auth-modal').classList.add('open'); switchForm(type); }
+function closeModal(){ document.getElementById('auth-modal').classList.remove('open'); }
+function closeBg(e){ if(e.target===document.getElementById('auth-modal')) closeModal(); }
+function switchForm(t){
+  document.getElementById('mf-login').style.display = t==='login'?'block':'none';
+  document.getElementById('mf-register').style.display = t==='register'?'block':'none';
+  document.getElementById('ma-login').innerHTML='';
+  document.getElementById('ma-register').innerHTML='';
+}
+function mAlert(id,msg,type){ document.getElementById(id).innerHTML=`<div class="alert alert-${type}" style="margin-bottom:.75rem">${msg}</div>`; }
+
+/* ── LOGIN ── */
+function doLogin(){
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if(!email||!pass){ mAlert('ma-login','Completa todos los campos.','error'); return; }
+  const u = getUsers().find(x=>x.email===email && x.pass===pass);
+  if(!u){ mAlert('ma-login','Credenciales incorrectas.','error'); return; }
+  closeModal();
+  setLoggedIn(u);
+  loadDashboard(u);
+  showPage('dashboard');
+}
+
+/* ── REGISTER ── */
+function doRegister(){
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const role  = document.getElementById('r-role').value;
+  const pass  = document.getElementById('r-pass').value;
+  if(!name||!email||!role||!pass){ mAlert('ma-register','Todos los campos son obligatorios.','error'); return; }
+  if(!validEmail(email)){ mAlert('ma-register','Ingresa un correo válido.','error'); return; }
+  if(pass.length<6){ mAlert('ma-register','La contraseña debe tener mínimo 6 caracteres.','error'); return; }
+  const users = getUsers();
+  if(users.find(u=>u.email===email)){ mAlert('ma-register','Este correo ya está registrado.','error'); return; }
+  const user = {name,email,role,pass};
+  users.push(user);
+  saveUsers(users);
+  closeModal();
+  setLoggedIn(user);
+  loadDashboard(user);
+  showPage('dashboard'); // ← va directo al dashboard
+}
+
+/* ── LOGOUT ── */
+function doLogout(){
+  setLoggedOut();
+  showPage('info');
+}
+
+/* ── LOAD DASHBOARD ── */
+function loadDashboard(u){
+  const ini = initials(u.name);
+  document.getElementById('sb-avatar').textContent = ini;
+  document.getElementById('sb-name').textContent = u.name;
+  document.getElementById('sb-role').textContent = u.role;
+  document.getElementById('dash-welcome').textContent = `Bienvenido de vuelta, ${u.name.split(' ')[0]} 👋`;
+  // perfil
+  document.getElementById('perfil-avatar-big').textContent = ini;
+  document.getElementById('perfil-fullname').textContent = u.name;
+  document.getElementById('perfil-email-show').textContent = u.email;
+  document.getElementById('perfil-role-show').textContent = u.role;
+  document.getElementById('p-nombre').value = u.name;
+  document.getElementById('p-email').value = u.email;
+  document.getElementById('p-rol').value = u.role;
+  document.getElementById('p-pass').value='';
+  document.getElementById('p-pass2').value='';
+  // solicitudes — prefill con datos del usuario
+  document.getElementById('sol-nombre').value = u.name;
+  document.getElementById('sol-correo').value = u.email;
+  // panel por defecto
+  setPanel('inicio', document.querySelector('.sb-link'));
+  renderMensajes();
+}
+
+/* ── PANELS ── */
+function setPanel(name, el){
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+/* ── CATÁLOGO FILTROS ── */
+function filterBooks(q){
+  document.querySelectorAll('#catalog-grid .book-card').forEach(c=>{
+    c.style.display = c.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+function filterCat(status){
+  document.querySelectorAll('#catalog-grid .book-card').forEach(c=>{
+    c.style.display = (status==='todos' || c.dataset.status===status) ? '' : 'none';
+  });
+}
+
+/* ── SOLICITUDES ── */
+function enviarSolicitud(){
+  const n = document.getElementById('sol-nombre').value.trim();
+  const c = document.getElementById('sol-correo').value.trim();
+  const t = document.getElementById('sol-tipo').value;
+  const m = document.getElementById('sol-msg').value.trim();
+  const el = document.getElementById('sol-alert');
+  if(!n||!c||!t||!m){ el.innerHTML='<div class="alert alert-error">Completa todos los campos obligatorios.</div>'; return; }
+  // guardar en mensajes
+  msgs.push({tipo:'solicitud', asunto:t, resumen:m.slice(0,80), fecha:new Date().toLocaleDateString('es-DO')});
+  renderMensajes();
+  el.innerHTML='<div class="alert alert-success">✅ Solicitud enviada. Te contactaremos pronto.</div>';
+  document.getElementById('sol-tipo').value='';
+  document.getElementById('sol-msg').value='';
+  document.getElementById('sol-tel').value='';
+  setTimeout(()=>el.innerHTML='',5000);
+}
+
+/* ── CONTACTO (página info) ── */
+function enviarMensaje(){
+  const n = document.getElementById('c-nombre').value.trim();
+  const c = document.getElementById('c-correo').value.trim();
+  const a = document.getElementById('c-asunto').value;
+  const m = document.getElementById('c-msg').value.trim();
+  const el = document.getElementById('contact-alert');
+  if(!n||!c||!a||!m){ el.innerHTML='<div class="alert alert-error">Completa todos los campos obligatorios.</div>'; return; }
+  if(!validEmail(c)){ el.innerHTML='<div class="alert alert-error">Ingresa un correo electrónico válido.</div>'; return; }
+  // si hay sesión, guardar en mensajes
+  if(currentUser) msgs.push({tipo:'contacto', asunto:a, resumen:m.slice(0,80), fecha:new Date().toLocaleDateString('es-DO')});
+  el.innerHTML='<div class="alert alert-success">✅ Mensaje enviado. Te responderemos en menos de 24 horas.</div>';
+  document.getElementById('c-nombre').value='';
+  document.getElementById('c-correo').value='';
+  document.getElementById('c-tel').value='';
+  document.getElementById('c-asunto').value='';
+  document.getElementById('c-msg').value='';
+  setTimeout(()=>el.innerHTML='',6000);
+}
+
+/* ── MENSAJES PANEL ── */
+function renderMensajes(){
+  const el = document.getElementById('mensajes-lista');
+  if(!msgs.length){
+    el.innerHTML='<div style="background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1.5rem;color:#7070a0;font-size:.88rem;text-align:center">No tienes mensajes enviados aún.</div>';
+    return;
+  }
+  el.innerHTML = msgs.map(msg=>`
+    <div style="background:#13131f;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1.25rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+        <span style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6c63ff">${msg.tipo==='solicitud'?'📝 Solicitud':'📩 Mensaje de contacto'}</span>
+        <span style="font-size:.75rem;color:#6060a0">${msg.fecha}</span>
+      </div>
+      <div style="font-weight:600;font-size:.9rem;margin-bottom:.3rem">${msg.asunto}</div>
+      <div style="font-size:.83rem;color:#7070a0">${msg.resumen}${msg.resumen.length>=80?'…':''}</div>
+      <div style="margin-top:.75rem"><span class="chip" style="background:rgba(0,212,170,.1);color:#00d4aa;font-size:.68rem">Enviado</span></div>
+    </div>`).join('');
+}
+
+/* ── GUARDAR PERFIL ── */
+function guardarPerfil(){
+  const el = document.getElementById('perfil-alert');
+  const nombre = document.getElementById('p-nombre').value.trim();
+  const pass   = document.getElementById('p-pass').value;
+  const pass2  = document.getElementById('p-pass2').value;
+  if(!nombre){ el.innerHTML='<div class="alert alert-error">El nombre no puede estar vacío.</div>'; return; }
+  if(pass && pass!==pass2){ el.innerHTML='<div class="alert alert-error">Las contraseñas no coinciden.</div>'; return; }
+  if(pass && pass.length<6){ el.innerHTML='<div class="alert alert-error">La contraseña debe tener mínimo 6 caracteres.</div>'; return; }
+  const users = getUsers();
+  const idx = users.findIndex(u=>u.email===currentUser.email);
+  if(idx>=0){
+    users[idx].name = nombre;
+    if(pass) users[idx].pass = pass;
+    saveUsers(users);
+    currentUser = users[idx];
+  }
+  // actualizar UI
+  const ini = initials(nombre);
+  document.getElementById('sb-avatar').textContent = ini;
+  document.getElementById('sb-name').textContent = nombre;
+  document.getElementById('nav-avatar').textContent = ini;
+  document.getElementById('nav-username').textContent = nombre.split(' ')[0];
+  document.getElementById('perfil-avatar-big').textContent = ini;
+  document.getElementById('perfil-fullname').textContent = nombre;
+  document.getElementById('p-pass').value='';
+  document.getElementById('p-pass2').value='';
+  el.innerHTML='<div class="alert alert-success">✅ Cambios guardados correctamente.</div>';
+  setTimeout(()=>el.innerHTML='',4000);
+}
+</script>
+</body>
+</html>
